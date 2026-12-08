@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel w logistyce — Lekcja 7</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;--panel:#fff;--text:#1f2937;--muted:#667085;--border:#dfe3ea;
+      --green:#217346;--green2:#e9f5ee;--blue:#2563eb;--blue2:#eff6ff;
+      --amber:#b45309;--amber2:#fff7ed;--red:#dc2626;--ok:#15803d;
+      --shadow:0 10px 28px rgba(16,24,40,.08)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+    header{background:linear-gradient(135deg,#185c37,#217346);color:#fff;padding:36px 20px 30px}
+    .wrap{max-width:1120px;margin:auto;padding:0 20px}
+    h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px)}
+    h2{margin-top:0}.lead{max-width:920px;font-size:18px;opacity:.96}
+    .badge{display:inline-block;padding:5px 9px;border-radius:999px;background:var(--green2);color:var(--green);font-weight:700;font-size:13px}
+    .topbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--border)}
+    .topbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+    .progress-shell{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;flex:1;min-width:220px}
+    .progress-bar{height:100%;width:0;background:var(--green);transition:.3s}.score{font-weight:700;color:var(--green)}
+    main{padding:26px 0 60px}
+    section{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:24px;margin:20px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .card{border:1px solid var(--border);border-radius:14px;padding:16px;background:#fff}
+    .callout{border-left:5px solid var(--green);background:var(--green2);padding:14px 16px;border-radius:10px}
+    .warning{border-left:5px solid #f59e0b;background:var(--amber2);padding:14px 16px;border-radius:10px}
+    .task{border:1px solid var(--border);border-radius:14px;padding:18px;margin:16px 0;background:#fbfcfe}
+    .task.done{border-color:#8bd3a7;background:#f0fbf4}
+    button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:15px;background:var(--green);color:#fff}
+    button.secondary{background:#eef2f7;color:#27364a}button.blue{background:var(--blue)}
+    input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff}
+    label{font-weight:600;display:block;margin:8px 0 5px}
+    .feedback{min-height:26px;margin-top:8px;font-weight:700}.ok{color:var(--ok)}.bad{color:var(--red)}
+    code{background:#eef2f7;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace}
+    .formula-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:14px;font-family:Consolas,monospace;font-size:17px;margin-top:10px;overflow-wrap:anywhere}
+    .mini-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+    .mini-nav a{color:var(--green);font-weight:700;text-decoration:none;background:#fff;border:1px solid #cfe2d7;padding:8px 11px;border-radius:10px}
+    .excel{border:1px solid #aab2bd;border-radius:10px;overflow:auto;background:#fff;margin-top:15px}
+    table.sheet{border-collapse:collapse;min-width:900px;width:100%}
+    .sheet th,.sheet td{border:1px solid #cfd5dc;padding:9px 10px;text-align:left;min-width:110px}
+    .sheet thead th{background:#f2f3f5;text-align:center;color:#475569}
+    .hl-ok{background:#dcfce7!important;color:#166534;font-weight:700}.hl-late{background:#fee2e2!important;color:#991b1b;font-weight:700}
+    .quiz-option{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:10px}
+    .quiz-option input{width:auto;margin-top:4px}
+    .result{text-align:center;padding:22px;border-radius:14px;background:#f8fafc;border:1px dashed #94a3b8}
+    .big{font-size:36px;font-weight:800;color:var(--green)}
+    .sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+    .resultbox{padding:15px;border-radius:12px;background:var(--blue2);border:1px solid #bfdbfe;min-height:58px;font-weight:700}
+    .stat{font-size:30px;font-weight:800;color:var(--green)}
+    .steps{counter-reset:step}.step{position:relative;padding-left:48px;margin:18px 0;min-height:38px}
+    .step:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}
+    @media(max-width:700px){section{padding:17px}header{padding-top:28px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge" style="background:#fff;color:#185c37">TECHNIK LOGISTYK • EXCEL • LEKCJA 7</span>
+    <h1>Daty, terminy dostaw i opóźnienia</h1>
+    <p class="lead">Nauczysz się pracować z datami w Excelu, liczyć czas realizacji dostawy, używać funkcji DZIŚ() i automatycznie wykrywać opóźnienia.</p>
+    <nav class="mini-nav">
+      <a href="#start">Wprowadzenie</a><a href="#daty">Daty</a><a href="#dzis">DZIŚ()</a><a href="#opoznienia">Opóźnienia</a><a href="#symulator">Symulator</a><a href="#zadania">Zadania</a><a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<div class="topbar"><div class="wrap"><strong>Postęp lekcji</strong><div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div><div class="score"><span id="score">0</span>/10 wykonanych</div></div></div>
+
+<main class="wrap">
+<section id="start">
+  <h2>1. Po co logistykowi daty?</h2>
+  <div class="grid">
+    <div class="card"><strong>📅 Termin dostawy</strong><p>Kontrola, czy przesyłka dotrze zgodnie z planem.</p></div>
+    <div class="card"><strong>🚚 Czas transportu</strong><p>Obliczanie liczby dni między wysyłką a dostawą.</p></div>
+    <div class="card"><strong>⚠️ Opóźnienia</strong><p>Automatyczne oznaczanie dostaw po terminie.</p></div>
+    <div class="card"><strong>📦 Planowanie</strong><p>Sprawdzanie, ile dni zostało do realizacji zamówienia.</p></div>
+  </div>
+  <div class="callout" style="margin-top:16px">Excel przechowuje daty jako liczby, dzięki czemu możemy je dodawać, odejmować i porównywać.</div>
+</section>
+
+<section id="daty">
+  <h2>2. Jak Excel liczy daty?</h2>
+  <p>Jeśli w A2 jest data wysyłki, a w B2 data dostawy, czas transportu policzymy odejmowaniem.</p>
+  <div class="formula-box">=B2-A2</div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><strong>Data wysyłki</strong><p>01.12.2026</p></div>
+    <div class="card"><strong>Data dostawy</strong><p>05.12.2026</p></div>
+    <div class="card"><strong>Czas transportu</strong><div class="stat">4 dni</div></div>
+  </div>
+  <div class="task" id="task1">
+    <h3>Zadanie 1</h3><p>Data wysyłki jest w B2, a data dostawy w C2. Jak policzyć liczbę dni transportu?</p>
+    <input id="answer1" placeholder="Wpisz formułę"><button type="button" onclick="checkFormula('answer1',['=C2-B2'],'fb1','task1',0)">Sprawdź</button><div class="feedback" id="fb1"></div>
+  </div>
+  <div class="task" id="task2">
+    <h3>Zadanie 2</h3><p>Wysyłka: 10 grudnia. Dostawa: 14 grudnia. Ile trwał transport?</p>
+    <input id="answer2" type="number" min="0" placeholder="Liczba dni"><button type="button" onclick="checkNumber('answer2',4,'fb2','task2',1)">Sprawdź</button><div class="feedback" id="fb2"></div>
+  </div>
+</section>
+
+<section id="dzis">
+  <h2>3. Funkcja DZIŚ()</h2>
+  <p>Funkcja <strong>DZIŚ()</strong> zwraca aktualną datę systemową.</p>
+  <div class="formula-box">=DZIŚ()</div>
+  <p>Ile dni zostało do terminu w C2?</p>
+  <div class="formula-box">=C2-DZIŚ()</div>
+  <div class="warning">DZIŚ() nie wymaga argumentów, więc nawias pozostaje pusty.</div>
+  <div class="task" id="task3">
+    <h3>Zadanie 3</h3><p>Która funkcja zwraca aktualną datę?</p>
+    <label class="quiz-option"><input type="radio" name="q3" value="a"> =TERAZ</label>
+    <label class="quiz-option"><input type="radio" name="q3" value="b"> =DZIŚ()</label>
+    <label class="quiz-option"><input type="radio" name="q3" value="c"> =DATA()</label>
+    <label class="quiz-option"><input type="radio" name="q3" value="d"> =DZIEŃ()</label>
+    <button type="button" onclick="checkRadio('q3','b','fb3','task3',2)">Sprawdź</button><div class="feedback" id="fb3"></div>
+  </div>
+</section>
+
+<section id="opoznienia">
+  <h2>4. Automatyczne wykrywanie opóźnień</h2>
+  <div class="formula-box">=JEŻELI(D2>C2;"OPÓŹNIENIE";"NA CZAS")</div>
+  <p>Planowany termin jest w C2, a rzeczywista dostawa w D2.</p>
+  <div class="excel">
+    <table class="sheet">
+      <thead><tr><th>Zamówienie</th><th>Data wysyłki</th><th>Planowana dostawa</th><th>Rzeczywista dostawa</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>ZAM-101</td><td>01.12.2026</td><td>04.12.2026</td><td>04.12.2026</td><td class="hl-ok">NA CZAS</td></tr>
+        <tr><td>ZAM-102</td><td>02.12.2026</td><td>05.12.2026</td><td>07.12.2026</td><td class="hl-late">OPÓŹNIENIE</td></tr>
+        <tr><td>ZAM-103</td><td>03.12.2026</td><td>08.12.2026</td><td>08.12.2026</td><td class="hl-ok">NA CZAS</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="task" id="task4">
+    <h3>Zadanie 4</h3><p>Jaką formułą sprawdzisz opóźnienie, jeśli plan jest w C2, a rzeczywista data w D2?</p>
+    <input id="answer4" placeholder="Wpisz formułę"><button type="button" onclick="checkFormula('answer4',['=JEŻELI(D2>C2;\"OPÓŹNIENIE\";\"NA CZAS\")','=JEZELI(D2>C2;\"OPOZNIENIE\";\"NA CZAS\")'],'fb4','task4',3)">Sprawdź</button><div class="feedback" id="fb4"></div>
+  </div>
+  <div class="task" id="task5">
+    <h3>Zadanie 5</h3><p>Planowana dostawa: 10.12.2026. Rzeczywista: 12.12.2026. Jaki status?</p>
+    <input id="answer5" placeholder="Wpisz status"><button type="button" onclick="checkText('answer5','OPÓŹNIENIE','fb5','task5',4)">Sprawdź</button><div class="feedback" id="fb5"></div>
+  </div>
+</section>
+
+<section id="symulator">
+  <h2>5. Interaktywny symulator dostawy</h2>
+  <div class="sim-grid">
+    <div><label for="shipDate">Data wysyłki</label><input id="shipDate" type="date" value="2026-12-01"></div>
+    <div><label for="plannedDate">Planowana dostawa</label><input id="plannedDate" type="date" value="2026-12-05"></div>
+    <div><label for="actualDate">Rzeczywista dostawa</label><input id="actualDate" type="date" value="2026-12-07"></div>
+    <div><button type="button" class="blue" id="analyzeBtn">Analizuj</button></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><strong>Czas transportu</strong><div class="stat" id="transportDays">6 dni</div></div>
+    <div class="card"><strong>Opóźnienie</strong><div class="stat" id="delayDays">2 dni</div></div>
+    <div class="card"><strong>Status</strong><div class="stat" id="deliveryStatus">OPÓŹNIENIE</div></div>
+  </div>
+  <div class="task" id="task6">
+    <h3>Zadanie 6</h3><p>Dla ustawień 01.12 → plan 05.12 → dostawa 07.12 ile wynosi opóźnienie?</p>
+    <input id="answer6" type="number" min="0" placeholder="Liczba dni"><button type="button" onclick="checkNumber('answer6',2,'fb6','task6',5)">Sprawdź</button><div class="feedback" id="fb6"></div>
+  </div>
+</section>
+
+<section id="zadania">
+  <h2>6. Zadania praktyczne w Excelu</h2>
+  <div class="steps">
+    <div class="step"><strong>Otwórz arkusz z poprzednich zajęć.</strong></div>
+    <div class="step"><strong>Dodaj: Data wysyłki, Planowana dostawa, Rzeczywista dostawa.</strong></div>
+    <div class="step"><strong>Policz czas transportu.</strong></div>
+    <div class="step"><strong>Dodaj status dostawy przy pomocy JEŻELI.</strong></div>
+    <div class="step"><strong>Wykorzystaj DZIŚ() do kontroli terminów.</strong></div>
+  </div>
+  <div class="task" id="task7">
+    <h3>Zadanie 7</h3><p>Dodaj kolumnę „Czas transportu” i policz liczbę dni od wysyłki do rzeczywistej dostawy.</p>
+    <label><input type="checkbox" id="done7" style="width:auto"> Gotowe</label><button type="button" onclick="markManual('done7','fb7','task7',6)">Zatwierdź</button><div class="feedback" id="fb7"></div>
+  </div>
+  <div class="task" id="task8">
+    <h3>Zadanie 8</h3><p>Dodaj kolumnę „Status dostawy”: po terminie → OPÓŹNIENIE, w przeciwnym razie → NA CZAS.</p>
+    <label><input type="checkbox" id="done8" style="width:auto"> Gotowe</label><button type="button" onclick="markManual('done8','fb8','task8',7)">Zatwierdź</button><div class="feedback" id="fb8"></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>7. Quiz końcowy</h2>
+  <div class="task" id="task9">
+    <h3>Pytanie 1</h3><p>Co oznacza ujemny wynik <code>=C2-DZIŚ()</code>?</p>
+    <label class="quiz-option"><input type="radio" name="q9" value="a"> Termin jest w przyszłości</label>
+    <label class="quiz-option"><input type="radio" name="q9" value="b"> Termin już minął</label>
+    <label class="quiz-option"><input type="radio" name="q9" value="c"> Formuła jest błędna</label>
+    <label class="quiz-option"><input type="radio" name="q9" value="d"> Excel nie obsługuje dat</label>
+    <button type="button" onclick="checkRadio('q9','b','fb9','task9',8)">Sprawdź</button><div class="feedback" id="fb9"></div>
+  </div>
+  <div class="task" id="task10">
+    <h3>Pytanie 2</h3><p>Kiedy wystąpi opóźnienie, jeśli plan jest w C2, a rzeczywista dostawa w D2?</p>
+    <label class="quiz-option"><input type="radio" name="q10" value="a"> Gdy D2 &gt; C2</label>
+    <label class="quiz-option"><input type="radio" name="q10" value="b"> Gdy D2 &lt; C2</label>
+    <label class="quiz-option"><input type="radio" name="q10" value="c"> Zawsze</label>
+    <label class="quiz-option"><input type="radio" name="q10" value="d"> Tylko gdy C2 jest puste</label>
+    <button type="button" onclick="checkRadio('q10','a','fb10','task10',9)">Sprawdź</button><div class="feedback" id="fb10"></div>
+  </div>
+</section>
+
+<section>
+  <h2>8. Podsumowanie lekcji</h2>
+  <div class="result"><div class="big"><span id="finalScore">0</span>/10</div><p id="finalText">Wykonuj zadania, aby zobaczyć postęp.</p><button type="button" class="secondary" onclick="resetLesson()">Zresetuj postęp</button></div>
+  <div class="callout" style="margin-top:18px"><strong>Po tej lekcji uczeń powinien umieć:</strong> odejmować daty, liczyć czas transportu, korzystać z DZIŚ(), porównywać terminy oraz oznaczać dostawy jako „NA CZAS” lub „OPÓŹNIENIE”.</div>
+</section>
+</main>
+
+<script>
+const completed=Array(10).fill(false);
+function normalizeFormula(v){return v.trim().replace(/\s/g,'').toUpperCase().replace(/JEZELI/g,'JEŻELI').replace(/OPOZNIENIE/g,'OPÓŹNIENIE')}
+function updateProgress(){
+  const score=completed.filter(Boolean).length;
+  document.getElementById('score').textContent=score;
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('progressBar').style.width=(score/10*100)+'%';
+  const t=document.getElementById('finalText');
+  if(score===10)t.textContent='Świetnie! Daty i terminy dostaw opanowane.';
+  else if(score>=8)t.textContent='Bardzo dobrze — potrafisz już analizować terminy i opóźnienia.';
+  else if(score>=5)t.textContent='Dobry postęp. Poćwicz jeszcze porównywanie dat.';
+  else t.textContent='Wykonuj zadania, aby zobaczyć postęp.';
+}
+function complete(index,taskId){completed[index]=true;document.getElementById(taskId).classList.add('done');updateProgress()}
+function checkFormula(inputId,accepted,feedbackId,taskId,index){
+  const value=normalizeFormula(document.getElementById(inputId).value),answers=accepted.map(normalizeFormula),fb=document.getElementById(feedbackId);
+  if(answers.includes(value)){fb.textContent='✓ Poprawnie!';fb.className='feedback ok';complete(index,taskId)}
+  else{fb.textContent='✗ Sprawdź adresy komórek, operator i składnię funkcji.';fb.className='feedback bad'}
+}
+function checkNumber(inputId,correct,feedbackId,taskId,index){
+  const value=Number(document.getElementById(inputId).value),fb=document.getElementById(feedbackId);
+  if(value===correct){fb.textContent='✓ Poprawnie!';fb.className='feedback ok';complete(index,taskId)}
+  else{fb.textContent='✗ Spróbuj ponownie.';fb.className='feedback bad'}
+}
+function checkText(inputId,correct,feedbackId,taskId,index){
+  const value=document.getElementById(inputId).value.trim().toUpperCase(),fb=document.getElementById(feedbackId);
+  if(value===correct){fb.textContent='✓ Poprawnie!';fb.className='feedback ok';complete(index,taskId)}
+  else{fb.textContent='✗ Spróbuj ponownie.';fb.className='feedback bad'}
+}
+function checkRadio(name,correct,feedbackId,taskId,index){
+  const checked=document.querySelector('input[name="'+name+'"]:checked'),fb=document.getElementById(feedbackId);
+  if(!checked){fb.textContent='Wybierz odpowiedź.';fb.className='feedback bad';return}
+  if(checked.value===correct){fb.textContent='✓ Poprawna odpowiedź!';fb.className='feedback ok';complete(index,taskId)}
+  else{fb.textContent='✗ Niepoprawnie. Spróbuj ponownie.';fb.className='feedback bad'}
+}
+function markManual(checkId,feedbackId,taskId,index){
+  const checked=document.getElementById(checkId).checked,fb=document.getElementById(feedbackId);
+  if(checked){fb.textContent='✓ Zadanie oznaczone jako wykonane.';fb.className='feedback ok';complete(index,taskId)}
+  else{fb.textContent='Najpierw wykonaj zadanie i zaznacz pole.';fb.className='feedback bad'}
+}
+function parseDate(value){
+  if(!value)return null;
+  const p=value.split('-').map(Number);
+  return p.length===3?Date.UTC(p[0],p[1]-1,p[2]):null;
+}
+function daysBetween(a,b){return Math.round((b-a)/86400000)}
+function analyzeDelivery(){
+  const ship=parseDate(document.getElementById('shipDate').value);
+  const planned=parseDate(document.getElementById('plannedDate').value);
+  const actual=parseDate(document.getElementById('actualDate').value);
+  if(ship===null||planned===null||actual===null)return;
+  const transport=daysBetween(ship,actual),delay=Math.max(0,daysBetween(planned,actual));
+  document.getElementById('transportDays').textContent=transport+' dni';
+  document.getElementById('delayDays').textContent=delay+' dni';
+  document.getElementById('deliveryStatus').textContent=actual>planned?'OPÓŹNIENIE':'NA CZAS';
+}
+document.getElementById('analyzeBtn').addEventListener('click',analyzeDelivery);
+function resetLesson(){
+  for(let i=0;i<completed.length;i++)completed[i]=false;
+  document.querySelectorAll('.task').forEach(x=>x.classList.remove('done'));
+  document.querySelectorAll('.feedback').forEach(x=>{x.textContent='';x.className='feedback'});
+  document.querySelectorAll('input').forEach(el=>{
+    if(['shipDate','plannedDate','actualDate'].includes(el.id))return;
+    if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value='';
+  });
+  updateProgress();
+}
+analyzeDelivery();updateProgress();
+</script>
+</body>
+</html>
